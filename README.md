@@ -108,7 +108,9 @@ Right-click any movie or show:
 
 The details pane also has an **Edit fields...** button (movies and shows). It lets you change the metadata directly — title, year, plot, genres, rating, IDs, and (movies) premiered date or (shows) status. Saving updates only the fields you changed and marks the item done; everything else in the NFO (director, studio, runtime, other IDs, stream details) and the artwork is left as-is. This is metadata-only editing — there's no per-episode editing.
 
-**Match by IMDb ID.** The Search & re-match dialog has an **IMDb ID** field. Enter a `tt#######` and click **Use IMDb ID** to match an item the title search can't find. It asks TMDB whether it knows that IMDb ID and, if so, scrapes it normally with **full metadata and artwork** — this also covers a show whose ID TMDB lists as a *movie* (common for documentaries/specials filed under TV), where the movie record fills the show's metadata and artwork. If TMDB has no record of the title at all, the ID can't be resolved: imdb.com fronts its pages with an anti-bot challenge (AWS WAF) that can't be read, so the app stops with a clear message rather than attempting a doomed fetch. For a title no provider has, use **Edit fields...** to enter the metadata by hand.
+**Match by IMDb ID.** Enter a `tt#######` in the dialog's **IMDb ID** field and click **Use IMDb ID**. This works when the TMDB entry has that IMDb ID recorded. If it doesn't, kmm shows the title results instead.
+
+**One-off documentaries in a TV folder.** TMDB files many of these as films. They appear in the TV search with a **Film** label. Picking one writes `tvshow.nfo`, the artwork and, when the folder has a single episode, that episode's NFO.
 
 You can also **Ctrl+click** (and **Shift+click** for movies) to select several items and force re-scrape them together, or use **Re-scrape all** on a source in Settings.
 

@@ -2,6 +2,12 @@
 
 Newest release at the top.
 
+## 2.7.1 — 2026-12-24
+
+- **TV search now includes TMDB films.** TMDB files many one-off documentaries as films (*Guy Martin: Top Gun*, for example), and the TV tab could not reach them by title. They appear with a **Film** label. If the folder has a single episode, its NFO is written too, so Kodi lists it.
+- **An IMDb ID that TMDB doesn't know now leads to the title results** instead of a dead end. The old message, "isn't on TMDB", was misleading: TMDB can have the title without its IMDb ID.
+- A film used for a TV folder now also gets its cast, trailer and artwork links in `tvshow.nfo`.
+
 ## 2.7.0 — 2026-12-24
 
 Platform update. The app works as before; your library, settings and NFOs carry over.
