@@ -2,6 +2,106 @@
 
 Newest release at the top.
 
+## 2.7.0 — 2026-12-24
+
+Platform update. The app works as before; your library, settings and NFOs carry over.
+
+- **Electron 31 -> 45.** The old version no longer got security fixes. Version 45 is supported until 27 April 2027.
+- **NFO reader and writer (fast-xml-parser) 4 -> 5.** Same NFO output in side-by-side tests. NFOs with more than 1,000 coded characters (such as `&quot;`) used to be refused and now load.
+- **SQLite module (better-sqlite3) 11 -> 13.** It now includes its Windows binary, so setup no longer downloads one or falls back to compiling it.
+- **Every build uses the same package versions**, fixed in `package-lock.json`.
+- **Setup and build scripts:**
+  - npm notices no longer appear as red error blocks, and bullets are no longer garbled.
+  - `build.bat` runs setup by itself when the installed packages belong to another kmm version, for example after unpacking over an old folder.
+  - Setup ends by loading the database module, not just checking that the file exists.
+- **Add source** opens beside your existing sources.
+
+## 2.6.1 — 2026-12-24
+
+- **New: episode orders, which make Money Heist work.** Some shows are split differently on TMDB: Money Heist has 3 seasons there, but 5 parts on Netflix. *Search & re-match* now compares your files with every order TMDB has, shows how many files each one fits, and lets you pick. The choice is saved and used by every later scrape.
+- **Corrected advice:** earlier versions suggested a season offset for Money Heist. That cannot work, because the episode numbers differ too. The offset is only for shows whose whole seasons carry different numbers.
+- **A match now says how many episodes it could not place**, instead of just "Match applied".
+- **When a match fails, the dialog stays open and shows why.**
+- After changing a show's order, episodes that no longer match go back to New instead of keeping another episode's title.
+
+**What to do for Money Heist:** right-click > *Search & re-match*, click the result, then pick **Parts (edited version)**.
+
+## 2.6.0 — 2026-12-24
+
+Reliability release. Finishes the 2.5.1 audit apart from the dependency upgrades.
+
+**TV**
+- **The season offset is remembered**, and now has a *from season*. A re-cut show such as Money Heist can use -3 from season 4 while seasons 1 to 3 match normally. Before, the offset hit every season, could fill season 3 with *specials* data, and was forgotten by the next re-scrape.
+- With an offset, episode NFOs and season posters use your season numbers, not TMDB's.
+- **More season folder names work:** `S01`, `Series 2`, `Season 1 (2020)`, `Show.S01.1080p`. Episodes in their own folder directly under the show are found too. Any other folder holding videos is listed after the scan.
+- **A TV scan removes episodes whose file is gone** and follows files you moved.
+
+**Safety**
+- **A source that suddenly looks empty no longer clears the library.** You get a warning instead.
+- **One job at a time.** A second scan, scrape, edit or rename is refused with a clear message, so two jobs can't undo each other.
+- **NFOs and artwork are written completely or not at all**, even if the share drops mid-write.
+- **Films split into parts (`CD1`/`CD2`) are no longer renamed**, which would have separated them.
+- The rename prompt warns that Kodi may lose the watched status.
+
+**Network and speed**
+- TMDB requests time out, and are retried when TMDB is busy or the connection drops. After several failures in a row the run stops and says so.
+- Movie scans, renames and file writes no longer block the window. Movie scans show progress.
+
+**Small fixes**
+- Posters show for folders with `#` in the name.
+- Error messages no longer start with "Error invoking remote method".
+- Opening the app twice brings the open window to the front.
+- Text from episode NFOs is shown safely.
+
+**What to do**
+- Run **Scan TV sources**. Shows with `S01`-style folders may gain many new episodes; use **Scrape new items** for those without an NFO.
+- Offsets used before this version were not stored. **Search & re-match** those shows once with the offset and *from season*. This also corrects seasons an old offset filled with the wrong data.
+
+## 2.5.3 — 2026-12-24
+
+Build fix only; the app is the same as 2.5.2.
+
+- **Fixed: setup and build failed with `EALLOWGIT` on npm 12.** npm 12 no longer fetches packages from git, and `@electron/rebuild` 3.x needed one. Updated to 4.2.1, which uses the npm registry only.
+- Building now needs **Node.js 22.12 or newer**; setup checks this first.
+
+## 2.5.2 — 2026-12-24
+
+Integrity release: fixes faults found in a full audit of 2.5.1. **Recommended for everyone.**
+
+**Your files and metadata**
+- **Edit fields no longer strips the NFO.** Only the fields you change are updated. Director, studio, runtime, age rating, stream details, other ratings and IDs are kept.
+- **Multi-episode NFOs stay complete.** *Re-scrape all*, *Search & re-match* and *Use IMDb ID* cut them down to episode 1. An episode added to TMDB later also replaced the first one. Both fixed.
+- **Rename keeps every episode number.** `S01E01E02` files imported with an NFO lost the `E02`.
+- **Titles starting with a number are read correctly.** `S01E02 - 10 Things` was scanned as episodes 2 to 10. The next TV scan removes the extra entries.
+- **Artwork is never lost to a failed download.** Old files are removed only after the new image is saved. Season fanart is now left alone too.
+- **Replaced movie files are followed.** The NFO is written for the current video, and the scan lists replaced videos that need one.
+- **Movies in a subfolder** get their NFO beside the video, and rename keeps the two together.
+- **A failed rename is undone** instead of leaving files half renamed.
+- **The season offset no longer leaks** from one show to a Review Queue pick for another.
+
+**Scanning and scraping**
+- An ordinary error on an ID containing "401" no longer stops the whole run.
+- Network errors are reported as errors, not as "not on TMDB".
+- One unreadable movie folder no longer ends the scan.
+- Failed scans, scrapes and saves show their error, and artwork failures are reported.
+- A late progress message can no longer replace the final result and make a finished scan look stuck.
+- Removing a source clears its Review Queue entries. Old leftovers are cleared at launch.
+- Titles such as `007` and special characters are imported exactly as written.
+- Shows matched to a TMDB movie no longer keep an old TV ID.
+
+**Development**
+- Added a permanent test suite (`npm test`) and `ROADMAP.md`. No new dependencies.
+
+**What to do**
+- Run **Scan TV sources** and **Scan movie sources** once.
+- NFOs already shortened or stripped by an older version are not repaired automatically. **Force re-scrape** restores multi-episode NFOs and the fields the app scrapes, but not details that came only from tinyMediaManager.
+- A multi-episode file that an older version renamed to a single episode needs its name corrected by hand.
+
+## 2.5.1 — 2026-07-03
+
+- **Fixed: right-click menu could appear off-screen.** Right-clicking a movie or show near the bottom (or right edge) of the window could position the menu partly below/off the visible area — worst on the TV tree, whose menu has five items. The menu is now clamped to stay fully inside the window.
+- **Fixed: the filter box could stop accepting keystrokes after a confirmation dialog.** Every "Force re-scrape" (and rename/remove-source) confirmation uses a native dialog; closing it could leave the window's keyboard focus in a state where typing didn't register anywhere until you clicked the window first. Confirmation dialogs now explicitly restore keyboard focus when they close.
+
 ## 2.5.0 — 2026-06-24
 
 - **New: cast and trailer in the NFO.** Scraped movies and shows now include the cast (`<actor>` blocks — name, role, billing order, and each actor's photo from TMDB) and a trailer link (`<trailer>` pointing at the best official YouTube trailer, in the form Kodi plays). This is what makes the **Cast** list and **Trailer** button appear in the Kodi remote apps, matching what a tinyMediaManager NFO provides. Cast is capped at the top 30 by billing. Editing an item preserves its cast and trailer. (This goes a little beyond the original "no trailers/cast" scope — added on request.)

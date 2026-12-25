@@ -15,7 +15,7 @@ Windows desktop app, built on Electron.
 - [How scanning works](#how-scanning-works)
 - [How scraping works](#how-scraping-works)
 - [Fixing wrong or missing matches](#fixing-wrong-or-missing-matches)
-- [Re-cut shows and the season offset](#re-cut-shows-and-the-season-offset)
+- [Shows numbered differently on TMDB](#shows-numbered-differently-on-tmdb)
 - [Loose movie files](#loose-movie-files)
 - [Folder layout it expects](#folder-layout-it-expects)
 - [What gets written](#what-gets-written)
@@ -75,9 +75,10 @@ The app needs a free TMDB **API Read Access Token** to look up titles. This is a
 Scanning is **manual** — click *Scan sources* on the Movies or TV tab when you want it. It finds your media and records it; it does not contact TMDB.
 
 - **Existing NFO = done.** If an item already has an NFO (e.g. migrated from tinyMediaManager), it's parsed, imported, marked done, and never re-scraped or overwritten unless you explicitly re-match it.
+- **Replaced videos are followed.** If you swap a movie file for another release, the next scan picks up the new file and tells you when it has no NFO yet; **Force re-scrape** writes one.
 - **No NFO = New.** Items without metadata are flagged **New** (an orange badge) and wait for scraping.
 - Scanning is **idempotent** and incremental — re-scanning only picks up what's changed. For TV, a re-scan also finds **new episode files** added to shows you already have (handy for weekly releases).
-- **Deletions are reconciled.** If you delete a movie folder or a show folder from a source, the next scan of that source removes it from the library (a removed show takes its episodes with it). This only happens for a source that read cleanly — an offline or unreachable network share never removes anything — and it only ever deletes **library entries**, never your files. The scan summary reports how many were removed.
+- **Deletions are reconciled.** If you delete a movie folder or a show folder from a source, the next scan of that source removes it from the library (a removed show takes its episodes with it). A TV scan also removes single episodes whose file is gone. This only happens for a source that read cleanly — an offline or unreachable network share never removes anything, and neither does a source that suddenly has no folders at all (you get a warning instead) — and it only ever deletes **library entries**, never your files. The scan summary reports how many were removed.
 - Junk is skipped: partial downloads, `sample.*` files, and anything outside the video extension whitelist (`.mkv .mp4 .avi .m4v .mov .wmv .ts`).
 - Any files it can't make sense of are listed in a **scan-errors** dialog, grouped so you can tell real problems (unreadable filenames) from harmless noise (scene-release `.nfo` text files, which just become New and get fixed on the next scrape).
 
@@ -85,13 +86,13 @@ Scanning is **manual** — click *Scan sources* on the Movies or TV tab when you
 
 ## How scraping works
 
-Scraping is a separate step (**Scrape new items**) so it never runs unexpectedly.
+Scraping is a separate step (**Scrape new items**) so it never runs unexpectedly. Only one job that changes files or the library runs at a time; if you start another, the app tells you which one is still running. Browsing and searching always work.
 
 - Each New item's folder/filename is parsed into a **title + year** guess and searched on TMDB.
 - A confident match (title found, year within a year) is **taken automatically** and its NFO + artwork written.
 - Anything ambiguous or not found goes to the **Review Queue** instead of guessing wrong.
 - For TV, episodes are matched by the `SxxExx` (or `1x01`, or compact `24.401`-style) numbers in the filename.
-- **Multi-episode files** — a single video holding more than one episode (`S01E01E02`, or a range like `S01E01-E03`, read from the filename *or* its folder) is recognised: each episode is fetched from TMDB and written into **one stacked `.nfo`** next to the video (the Kodi file-stacking convention).
+- **Multi-episode files** — a single video holding more than one episode (`S01E01E02`, or a range like `S01E01-E03` or `S01E01-03`, read from the filename *or* its folder) is recognised: each episode is fetched from TMDB and written into **one stacked `.nfo`** next to the video (the Kodi file-stacking convention). A number in the title (`S01E02 - 10 Things`) is not mistaken for a range.
 
 ---
 
@@ -101,11 +102,11 @@ Right-click any movie or show:
 
 - **Open folder** — jump to it in Explorer.
 - **Re-scan this show** *(TV)* — re-walk just that show's folder for new episode files, without re-scanning the whole source.
-- **Force re-scrape** — rewrite the NFO and standard artwork from the stored TMDB ID (for TV, rewrites every episode NFO too).
+- **Force re-scrape** — rewrite the NFO and standard artwork from the stored TMDB ID (for TV, rewrites every episode NFO too). Existing artwork is only replaced once the new image has downloaded, so a failed download never leaves you with none.
 - **Search & re-match...** — manually search TMDB and pick the correct result. This is how you fix a wrong auto-match. Selecting a result rewrites the NFO and artwork.
-- **Rename to convention** — bring files in line with the scrape naming convention. Movies become `Title (Year)` (folder + video + sidecars); a show's episodes become `Show - SxxExx - Episode Title` (multi-episode files use a range like `S01E02-E03`). The video file is renamed too, so Kodi keeps matching its NFO/artwork. Pure renames — nothing is ever deleted, and if a target name already exists it's skipped and left as-is.
+- **Rename to convention** — bring files in line with the scrape naming convention. Movies become `Title (Year)` (folder + video + sidecars); a show's episodes become `Show - SxxExx - Episode Title` (multi-episode files use a range like `S01E02-E03`). The video file is renamed too, so Kodi keeps matching its NFO/artwork. Pure renames — nothing is ever deleted, and if a target name already exists it's skipped and left as-is. If a rename fails part-way (a locked folder, say), it is undone. Kodi may see a renamed file as new and lose its watched status.
 
-The details pane also has an **Edit fields...** button (movies and shows). It lets you change the metadata directly — title, year, plot, genres, rating, IDs, and (movies) premiered date or (shows) status. Saving rewrites the NFO immediately and marks the item done; artwork is left as-is. This is metadata-only editing — there's no per-episode editing.
+The details pane also has an **Edit fields...** button (movies and shows). It lets you change the metadata directly — title, year, plot, genres, rating, IDs, and (movies) premiered date or (shows) status. Saving updates only the fields you changed and marks the item done; everything else in the NFO (director, studio, runtime, other IDs, stream details) and the artwork is left as-is. This is metadata-only editing — there's no per-episode editing.
 
 **Match by IMDb ID.** The Search & re-match dialog has an **IMDb ID** field. Enter a `tt#######` and click **Use IMDb ID** to match an item the title search can't find. It asks TMDB whether it knows that IMDb ID and, if so, scrapes it normally with **full metadata and artwork** — this also covers a show whose ID TMDB lists as a *movie* (common for documentaries/specials filed under TV), where the movie record fills the show's metadata and artwork. If TMDB has no record of the title at all, the ID can't be resolved: imdb.com fronts its pages with an anti-bot challenge (AWS WAF) that can't be read, so the app stops with a clear message rather than attempting a doomed fetch. For a title no provider has, use **Edit fields...** to enter the metadata by hand.
 
@@ -113,17 +114,20 @@ You can also **Ctrl+click** (and **Shift+click** for movies) to select several i
 
 ---
 
-## Re-cut shows and the season offset
+## Shows numbered differently on TMDB
 
-Some shows are split or renumbered differently on TMDB than in your files. The classic case is **Money Heist**: TMDB lists it as **3 seasons** (the original Spanish broadcast), but many file sets label the parts as **S04/S05**. Disenchantment is similar (3 seasons = 5 parts). When the numbers don't line up, those episodes can't match and stay New.
+Some shows are split differently on TMDB than in your files. The classic case is **Money Heist**: Netflix files come in **5 parts**, but TMDB's own list has **3 seasons**. Matched to that list, S4 and S5 stay New and S2 and S3 get the wrong titles.
 
-To fix this, use **Search & re-match...** on the show and set the **Season offset** field:
+**Episode order (use this first).** TMDB often holds other ways to split a show. When you pick a result in **Search & re-match...**, kmm compares each one with your files:
 
-- The offset is added to your local season number to find the TMDB season.
-- Example: your files are **S04** but they're TMDB **S01** -> set offset **-3** (4 + -3 = 1).
-- Leave it at **0** when your seasons already match TMDB (the normal case).
+- If TMDB's own seasons fit your files as well as anything else, the match is applied straight away.
+- Otherwise you get a list such as *Parts (edited version) - fits 47 of 47*, with the episode count of each season. Pick the one that looks like your files. For Money Heist from Netflix that is **Parts (edited version)**.
+- **Episode order...** beside a result always opens the list, for when the numbers fit but the titles are wrong.
+- Your choice is saved with the show and used by every later scrape. The details pane shows it.
 
-The episode *number within the season* still has to match. If a show is renumbered in a way a single offset can't express, those episodes will remain New.
+**Season offset (rarely needed).** Only for shows whose *whole seasons* carry different numbers, for example your **S02** is TMDB's **S01**: offset **-1** from season **2**. It can't help when episodes are split differently, because it never changes episode numbers. It is saved with the show too; choosing an episode order replaces it.
+
+Matching the show to a different TMDB entry clears both. If no order fits, the episodes that don't match stay New.
 
 ---
 
@@ -135,14 +139,14 @@ If a video sits **directly in a movie source root** with no folder of its own, s
 
 ## Folder layout it expects
 
-**Movies** — one folder per movie; the largest video in the folder is taken as the movie:
+**Movies** — one folder per movie; the largest video in the folder (or its subfolders) is taken as the movie:
 ```
 Movies\
   The Matrix (1999)\
     The.Matrix.1999.1080p.mkv
 ```
 
-**TV** — `Source\Show\Season N\episodes`. A `Specials` folder is treated as season 0, and episodes may sit one extra folder deeper:
+**TV** — `Source\Show\Season N\episodes`. `S01`, `Series 1`, `Season 1 (2020)` and release names such as `Show.S01.1080p` work too; other folders with videos in them are listed after the scan. A `Specials` folder is treated as season 0, and episodes may sit one extra folder deeper:
 ```
 TV\
   Breaking Bad\
@@ -185,26 +189,28 @@ The NFOs also carry the poster and fanart as `<thumb aspect="poster">`/`<fanart>
 ## Known limitations
 
 - **TMDB is the scraper.** IMDb is supported only as an **ID lookup through TMDB** (enter a `tt#######` and TMDB resolves it, including titles TMDB files as movies). imdb.com is never read directly — its pages are bot-protected (AWS WAF) and there's no free IMDb API wired in — so a title TMDB has no record of must be filled in with **Edit fields...**. TheTVDB and other providers aren't used.
-- **Episode groups** (e.g. the 5-season Netflix cut of Money Heist that only exists as a TMDB "episode group") are not queried. Use the season-offset re-match instead.
+- **Episode orders** can only be chosen from those TMDB has. You can't define your own.
 - **Editing is movie/show level only** — there's no per-episode metadata editing.
 - Cast and a YouTube trailer link **are** written to the NFO now (so the Kodi remote shows them), but no cast-image **files** are downloaded (they're referenced by TMDB URL), and there's no per-episode cast/trailer.
+- **Multi-part films** (`CD1`/`CD2`): only the largest file gets an NFO, and Rename refuses them so the parts stay together.
 - No codec/quality detection, no subtitles, no episode thumbnails, no scheduled/automatic scanning, and no movie sets/collections.
 
-Renaming files to the naming convention and recognising multi-episode files (e.g. `S01E01E02`) **are** supported — see *Fixing wrong or missing matches* and *How scraping works* above.
+Renaming files to the naming convention and recognising multi-episode files (e.g. `S01E01E02`) **are** supported — see *Fixing wrong or missing matches* and *How scraping works* above. Planned improvements are in [ROADMAP.md](ROADMAP.md).
 
 ---
 
 ## Building from source
 
-Requirements: Windows, Node.js + npm.
+Requirements: Windows, Node.js 22.12 or newer (npm included).
 
 ```bat
-setup.bat   :: installs deps, fetches the Electron-ABI prebuilt better-sqlite3 binary
+setup.bat   :: installs the exact package versions in package-lock.json, plus Electron
 npm start   :: run the app
+npm test    :: run the test suite (no token, internet or real media needed)
 build.bat   :: produce a standalone NSIS installer in dist\
 ```
 
-> Use `setup.bat`, not a plain `npm install` — the SQLite native module needs the Electron-specific prebuilt binary, which `setup.bat` fetches. The installer build (`build.bat`) writes full output to `electron-builder.log` if anything goes wrong.
+> No C++ tools or Python are needed. `build.bat` runs setup itself when packages are missing or out of date. If something fails, see `setup.log`, `build.log` and `electron-builder.log`.
 
 The app is not code-signed, so Windows SmartScreen may warn the first time you run the installer.
 
@@ -212,9 +218,23 @@ The app is not code-signed, so Windows SmartScreen may warn the first time you r
 
 ## FAQ / troubleshooting
 
+**"... is still running. Wait for it to finish".** Another scan, scrape, edit or rename is in progress. This also applies to Review Queue picks during a long scrape.
+
+**"STOPPED EARLY".** The token was rejected, or TMDB could not be reached several times in a row. Fix that and run it again; finished items are kept.
+
+**"Source looks empty".** The drive or share opened but has no folders. Nothing was removed from the library. Reconnect it and scan again, or remove the source in Settings if you really emptied it.
+
+**Setup stops with `EPERM` or `EBUSY`.** A file in `node_modules` is in use. Close the app if you started it with `npm start`, and any editor or terminal open in the folder, then run setup again.
+
+**Setup or build stops with `EALLOWGIT`.** npm 12 refuses packages fetched from git, which 2.5.2 and older need. Use 2.5.3 or newer.
+
 **"Token invalid" when I save it.** Make sure you copied the **API Read Access Token** (the long `eyJ...` value), not the short v3 API key. Re-copy from <https://www.themoviedb.org/settings/api>.
 
-**A show won't scrape / all episodes stay New.** Usually a season-number mismatch — see [Re-cut shows and the season offset](#re-cut-shows-and-the-season-offset). Otherwise use **Search & re-match...** to confirm it's pointed at the right TMDB entry.
+**A show won't scrape / all episodes stay New.** Usually a season-number mismatch — see [Shows numbered differently on TMDB](#shows-numbered-differently-on-tmdb). Otherwise use **Search & re-match...** to confirm it's pointed at the right TMDB entry.
+
+**Extra episodes that don't exist** (e.g. one file shown as E02 to E10). Versions before 2.5.2 misread titles starting with a number. Update, then **Scan TV sources**: the extra entries go. If you had scraped that show, **Force re-scrape** it to correct the NFO.
+
+**A scrape message ends in "details: F12".** Press F12 and open the Console tab for the full list. "Artwork could not be downloaded" is usually a network problem; existing artwork is kept, so just try again.
 
 **Wrong match on a common title** (e.g. "Power", "Proof"). Right-click -> **Search & re-match...** and pick the correct result; the NFO and artwork are rewritten.
 
