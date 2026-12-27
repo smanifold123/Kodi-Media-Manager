@@ -2,6 +2,15 @@
 
 Newest release at the top.
 
+## 2.7.2 — 2026-12-27
+
+- **New: `library-check.bat`**, a read-only report on the whole library: videos without a usable NFO, broken NFOs, dead image links, missing artwork.
+- **New: `library-fix.bat`**, which repairs what the check finds. It shows its plan and waits for YES, backs up every file it changes, and can undo everything (`library-fix.bat --undo`). NFOs that are already right are left alone.
+  - Faulty NFOs are corrected in place and keep their details. Most are from kmm versions before 2.4.1, which wrote `default` instead of `default="true"`.
+  - Dead image links (`images-na.ssl-images-amazon.com`, `thetvdb.com/banners/actors`) are removed.
+  - Missing NFOs, posters and fanart come from TMDB, only where the match is certain.
+- **Episode NFOs now include the runtime.** Existing ones are not rewritten for this.
+
 ## 2.7.1 — 2026-12-24
 
 - **TV search now includes TMDB films.** TMDB files many one-off documentaries as films (*Guy Martin: Top Gun*, for example), and the TV tab could not reach them by title. They appear with a **Film** label. If the folder has a single episode, its NFO is written too, so Kodi lists it.

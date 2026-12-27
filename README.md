@@ -116,6 +116,16 @@ You can also **Ctrl+click** (and **Shift+click** for movies) to select several i
 
 ---
 
+## Checking and repairing the whole library
+
+Both tools are in the kmm folder (the one with `build.bat`) and use its packages, so run `setup.bat` once first.
+
+- **`library-check.bat`** only reads. Reports go to `library-check-results`.
+- **`library-fix.bat`** works out a plan, saves it as `library-check-results\fix-plan.csv`, and changes nothing until you type YES. Originals go to `library-fix-backups`.
+- **`library-fix.bat --undo`** puts the latest run back. Files changed again since then are left alone.
+
+The default folders are `\\SIMO-PC\Movies` and `\\SIMO-PC\More TV`. For others, add `--movies <path>` or `--tv <path>`. Both tools use the matches, offsets and episode orders saved in kmm, so for a show they can't match: use **Search & re-match** in kmm, then run the fix again. They don't add stream details or episode thumbnails, and skip extras and trailers.
+
 ## Shows numbered differently on TMDB
 
 Some shows are split differently on TMDB than in your files. The classic case is **Money Heist**: Netflix files come in **5 parts**, but TMDB's own list has **3 seasons**. Matched to that list, S4 and S5 stay New and S2 and S3 get the wrong titles.
