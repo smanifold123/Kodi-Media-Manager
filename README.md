@@ -155,6 +155,10 @@ Both tools check the sources set up in kmm. To check other folders instead, give
 
 `dr-who-rename.bat --undo` puts the old names back. If NFOs were already written, run `library-fix.bat --undo` first.
 
+## Which version is this?
+
+The version number is at the bottom of the **Settings** tab.
+
 ## Shows numbered differently on TMDB
 
 Some shows are split differently on TMDB than in your files. The classic case is **Money Heist**: Netflix files come in **5 parts**, but TMDB's own list has **3 seasons**. Matched to that list, S4 and S5 stay New and S2 and S3 get the wrong titles.

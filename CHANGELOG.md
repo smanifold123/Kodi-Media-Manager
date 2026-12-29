@@ -2,6 +2,15 @@
 
 Newest release at the top.
 
+## 3.0.8 — 2026-12-29
+
+- **Settings shows the version number** at the bottom of the tab.
+
+## 3.0.7 — 2026-12-29
+
+- **Fixed: `dr-who-rename.bat` skipped two-part and three-part stories of the 2005 series.** TMDB calls them, for example, `Rise of the Cybermen (1)`; the file names have no number, so the titles didn't match. The unaired pilot and the two Children in Need shorts are now recognised too. Run it again to rename the files it left.
+- The app itself is unchanged.
+
 ## 3.0.6 — 2026-12-29
 
 - **Move to Movies warns about films you may already have.** The preview compares title and year with the Movies tab and shows the folder that seems to hold the same film. It is only a warning; the move is still possible.
