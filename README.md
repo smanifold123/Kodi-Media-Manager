@@ -91,7 +91,7 @@ Scraping is a separate step (**Scrape new items**) so it never runs unexpectedly
 - Each New item's folder/filename is parsed into a **title + year** guess and searched on TMDB.
 - A confident match (title found, year within a year) is **taken automatically** and its NFO + artwork written.
 - Anything ambiguous or not found goes to the **Review Queue** instead of guessing wrong.
-- For TV, episodes are matched by the `SxxExx` (or `1x01`, or compact `24.401`-style) numbers in the filename.
+- For TV, episodes are matched by the `SxxExx` (or `1x01`, or compact `24.401`-style) numbers in the filename. A season can be a year: `S2009E06` or `2009x06`.
 - **Multi-episode files** — a single video holding more than one episode (`S01E01E02`, or a range like `S01E01-E03` or `S01E01-03`, read from the filename *or* its folder) is recognised: each episode is fetched from TMDB and written into **one stacked `.nfo`** next to the video (the Kodi file-stacking convention). A number in the title (`S01E02 - 10 Things`) is not mistaken for a range.
 
 ---
@@ -104,7 +104,7 @@ Right-click any movie or show:
 - **Re-scan this show** *(TV)* — re-walk just that show's folder for new episode files, without re-scanning the whole source.
 - **Force re-scrape** — rewrite the NFO and standard artwork from the stored TMDB ID (for TV, rewrites every episode NFO too). Existing artwork is only replaced once the new image has downloaded, so a failed download never leaves you with none.
 - **Search & re-match...** — manually search TMDB and pick the correct result. This is how you fix a wrong auto-match. Selecting a result rewrites the NFO and artwork.
-- **Rename to convention** — bring files in line with the scrape naming convention. Movies become `Title (Year)` (folder + video + sidecars); a show's episodes become `Show - SxxExx - Episode Title` (multi-episode files use a range like `S01E02-E03`). The video file is renamed too, so Kodi keeps matching its NFO/artwork. Pure renames — nothing is ever deleted, and if a target name already exists it's skipped and left as-is. If a rename fails part-way (a locked folder, say), it is undone. Kodi may see a renamed file as new and lose its watched status.
+- **Rename to convention…** — bring files in line with the scrape naming convention. Movies become `Title (Year)` (folder, video and the files that belong to it); a show's episodes become `Show - SxxExx - Episode Title`. You see every old and new name first, and nothing changes until you confirm. Nothing is ever deleted or replaced. **Undo rename** appears in the status bar, and **Settings → Recent renames** can undo the last 20. Kodi may treat renamed files as new and lose their watched status. Rename also numbers episodes that a scan skips because their names have no season (`Show.001.Title`, `01 - Title`). Match the show first, so that the titles can be checked against TMDB.
 
 The details pane also has an **Edit fields...** button (movies and shows). It lets you change the metadata directly — title, year, plot, genres, rating, IDs, and (movies) premiered date or (shows) status. Saving updates only the fields you changed and marks the item done; everything else in the NFO (director, studio, runtime, other IDs, stream details) and the artwork is left as-is. This is metadata-only editing — there's no per-episode editing.
 
@@ -116,15 +116,44 @@ You can also **Ctrl+click** (and **Shift+click** for movies) to select several i
 
 ---
 
+## Finding what needs attention
+
+- **Quick filters:** the list beside the filter box shows only items that are new, in review, or missing an NFO, poster or trailer.
+- **Missing episodes…** on the TV tab compares the shows in the list with TMDB: gaps, and episodes aired after your latest one. Filter the list first to check fewer shows, or right-click a single show. Specials are left out, and nothing is changed.
+
 ## Checking and repairing the whole library
 
-Both tools are in the kmm folder (the one with `build.bat`) and use its packages, so run `setup.bat` once first.
+The **Health** tab checks every video in your sources for a usable NFO, and every NFO for faults. Checking changes nothing.
+
+1. Press **Check library**. A large library can take 10 minutes or more; **Stop** is in the status bar.
+2. Untick what you don't want fixed. *Basic NFO* (number and title only, for episodes TMDB doesn't have) is optional and starts unticked.
+3. Press **Fix selected**. Every file that changes is backed up in `%APPDATA%\kmm\library-fix-backups` first, and **Undo last fix** puts them back.
+
+**Titles ending in a kind and year** lists NFOs with a title such as `Title (Movie 2010)`. Only the ending is removed.
+
+**Single films in a TV source** lists folders that hold one video without an episode number. Tick them and press **Move to Movies…** to see where each one goes, then move them. A film that Movies may already have is marked with the folder it is in. Undo is in the status bar and under Settings → Recent renames.
+
+What kmm can't fix is listed under **Needs you**, with the reason. Good NFOs are never touched.
+
+### The same from the command line
+
+These do the same without the app. Both tools are in the kmm folder (the one with `build.bat`) and use its packages, so run `setup.bat` once first.
 
 - **`library-check.bat`** only reads. Reports go to `library-check-results`.
 - **`library-fix.bat`** works out a plan, saves it as `library-check-results\fix-plan.csv`, and changes nothing until you type YES. Originals go to `library-fix-backups`.
 - **`library-fix.bat --undo`** puts the latest run back. Files changed again since then are left alone.
 
-The default folders are `\\SIMO-PC\Movies` and `\\SIMO-PC\More TV`. For others, add `--movies <path>` or `--tv <path>`. Both tools use the matches, offsets and episode orders saved in kmm, so for a show they can't match: use **Search & re-match** in kmm, then run the fix again. They don't add stream details or episode thumbnails, and skip extras and trailers.
+Both tools check the sources set up in kmm. To check other folders instead, give them with `--movies <path>` and `--tv <path>`. They also use the matches, offsets and episode orders saved in kmm, so for a show they can't match: use **Search & re-match** in kmm, then run the fix again. They don't add stream details or episode thumbnails, and skip extras and trailers.
+
+### Numbering Doctor Who (1963) files
+
+`dr-who-rename.bat` turns names like `Doctor Who - 075 - Robot - 3 of 4` into `Doctor Who - S12E03 - Robot - 3 of 4`.
+
+1. Run `dr-who-rename.bat`. It finds the show folder (`Dr Who`, `Doctor Who` or `Doctor Who (1963)`) in kmm's TV sources; for another folder use `dr-who-rename.bat "<path>"`. Check `library-check-results\dr-who-plan.csv`. Nothing is renamed until you type YES.
+2. In kmm, scan TV, then **Search & re-match** the show to *Doctor Who (1963)*.
+3. Run `library-fix.bat` to write the missing NFOs.
+
+`dr-who-rename.bat --undo` puts the old names back. If NFOs were already written, run `library-fix.bat --undo` first.
 
 ## Shows numbered differently on TMDB
 
@@ -158,7 +187,7 @@ Movies\
     The.Matrix.1999.1080p.mkv
 ```
 
-**TV** — `Source\Show\Season N\episodes`. `S01`, `Series 1`, `Season 1 (2020)` and release names such as `Show.S01.1080p` work too; other folders with videos in them are listed after the scan. A `Specials` folder is treated as season 0, and episodes may sit one extra folder deeper:
+**TV** — `Source\Show\Season N\episodes`. `S01`, `Series 1`, `Season 2009`, `Season 1 (2020)` and release names such as `Show.S01.1080p` work too; other folders with videos in them are listed after the scan. A `Specials` folder is treated as season 0, and episodes may sit one extra folder deeper:
 ```
 TV\
   Breaking Bad\

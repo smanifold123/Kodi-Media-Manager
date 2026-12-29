@@ -2,6 +2,70 @@
 
 Newest release at the top.
 
+## 3.0.6 — 2026-12-29
+
+- **Move to Movies warns about films you may already have.** The preview compares title and year with the Movies tab and shows the folder that seems to hold the same film. It is only a warning; the move is still possible.
+- **Title endings such as `(Movie 2010)` or `(TV Series 2010-2012)` are removed.**
+  - When kmm imports an NFO, its list shows the title without the ending. The NFO itself is not changed.
+  - For NFOs already in the library, the Health tab lists them under *Titles ending in a kind and year*. Fixing removes only the ending, in the NFO and in kmm's list, with a backup and undo. `library-fix.bat` does the same.
+  - A plain `(2010)` and other brackets stay.
+
+## 3.0.5 — 2026-12-29
+
+- **The command line tools now use the sources set up in kmm.** `library-check.bat` and `library-fix.bat` check those folders and list them first; `dr-who-rename.bat` finds the show folder in the TV sources. No folders are built in any more. A folder given on the command line is still used instead.
+- If kmm has no sources, or there is more than one Doctor Who folder, the tools stop and say so.
+- The app itself is unchanged.
+
+## 3.0.4 — 2026-12-29
+
+- **New on the Health tab: Move to Movies.** *Single films in a TV source* lists folders in your TV sources that hold one video without an episode number. Tick the ones to move and check where they go; nothing moves until you confirm.
+  - Between two shares, each folder is copied and compared with the original (every file and its size) before the original is removed. Existing folders are never overwritten or merged.
+  - **Undo** in the status bar, or later under Settings → Recent renames.
+
+## 3.0.3 — 2026-12-29
+
+- **Fixed: the Health tab renamed the same NFO back and forth** when a folder has two videos of one episode whose names differ only in capitals (`Title.avi` and `title.wmv`). They share one NFO, so each fix broke it for the other. Such pairs are now under *Needs you* and their NFO is left alone.
+
+## 3.0.2 — 2026-12-29
+
+- **Rename now numbers episodes that kmm used to skip**, such as `Show.001.Title.avi`, `01 - Title`, `Season 03 Episode 01 - Title` and `1.01 - Title`. They become `Show - S01E01 - Title` and then appear in the library as new.
+  - If the show is matched, titles are checked against TMDB. A title TMDB has under another number gets TMDB's number. The preview shows this.
+  - Files whose number can't be confirmed are listed with the reason and left alone.
+- **Specials with a bare number** (`002` in `Season 0`) are no longer renamed to `S00E02`: that number is usually the original episode's.
+- Rename no longer drops the title of an episode that hasn't been scraped yet.
+
+## 3.0.1 — 2026-12-29
+
+- **Seasons named by year now work:** `Season 2009` folders and names like `S2009E06` or `2009x06` (1900 to 2099). Before, kmm skipped these files and the Health tab said they had no episode number. If TMDB numbers the show 1, 2, 3 instead, the Health tab matches an episode by its exact title and keeps your number.
+- **Missing episodes** says so when TMDB numbers a show's seasons differently, instead of listing every episode as missing.
+
+## 3.0.0 — 2026-12-28
+
+- **New Health tab.** Checks every video in your sources for a usable NFO and every NFO for faults, then fixes the items you tick. It uses the same engine as `library-check.bat` and `library-fix.bat`, backs up every file it changes, and has **Undo last fix**. What it can't fix is listed with the reason. A good NFO is never replaced.
+- **Rename shows the old and new names first.** Nothing is renamed until you confirm, and only what the preview showed. **Undo rename** appears in the status bar afterwards, and Settings lists the last 20 renames, each with its own Undo. This replaces the "no undo" rule in SPEC-v2.
+- **Quick filters** beside the filter box: new, in review, missing NFO, missing poster, missing trailer, each with its count. This replaces the "no filter toolbar" rule in SPEC.md. The first use of *Missing trailer* reads your existing NFOs once.
+- **NFOs now include director, writers, studio (the channel for TV) and age rating.** The age rating is Australian if TMDB has one, otherwise American. Existing NFOs stay as they are until you force re-scrape the item.
+- **Missing episodes.** Compares shows with TMDB and lists gaps and newly aired episodes: the button on the TV tab checks the shows in the list, right-click checks one. It uses the show's saved offset or episode order, changes nothing, and leaves out specials.
+- **Stop button** in the status bar for the library check and fix, missing episodes and reading trailers.
+- A rename never replaces a file that appears under the new name while it runs.
+- `library-fix.bat` also updates kmm's list for movies, shows and artwork, not just episodes, so kmm doesn't scrape them again.
+
+## 2.7.5 — 2026-12-28
+
+- **New: `dr-who-rename.bat`** numbers Doctor Who (1963) files, so that Kodi, Boxset and TMDB recognise them: `075 - Robot - 3 of 4` becomes `S12E03 - Robot - 3 of 4`. It saves every new name in `library-check-results\dr-who-plan.csv` and changes nothing until you type YES. `--undo` puts the old names back.
+  - Each season is used only if TMDB has the same number of episodes. Extras, second copies and stories split differently from the broadcast are listed and left alone.
+  - Episodes of the 2005 series can move to a folder for that series, if you answer y. Episodes it already has stay where they are.
+- The app itself is unchanged.
+
+## 2.7.4 — 2026-12-28
+
+- **`library-fix.bat` matches episodes by title when TMDB numbers them differently.** `Show.S20E03.Episode.Title` gets the details of the TMDB episode with exactly that title, and keeps your number. A title used twice in the show is not matched.
+- **Optional basic NFOs.** For numbered episodes TMDB can't match, the fix asks whether to write an NFO with just the number and the title from the file name, so that the player shows them. File notes they replace are backed up, and `--undo` covers them.
+
+## 2.7.3 — 2026-12-28
+
+- **`library-fix.bat` gives each NFO exactly the same name as its video.** Release packs often name them in different capitals (`Show…-GROUP.mkv` with `show…-group.nfo`), and Boxset rejects those. Contents and dates don't change, and `--undo` covers it.
+
 ## 2.7.2 — 2026-12-27
 
 - **New: `library-check.bat`**, a read-only report on the whole library: videos without a usable NFO, broken NFOs, dead image links, missing artwork.
@@ -9,11 +73,12 @@ Newest release at the top.
   - Faulty NFOs are corrected in place and keep their details. Most are from kmm versions before 2.4.1, which wrote `default` instead of `default="true"`.
   - Dead image links (`images-na.ssl-images-amazon.com`, `thetvdb.com/banners/actors`) are removed.
   - Missing NFOs, posters and fanart come from TMDB, only where the match is certain.
+- `library-fix.bat` accepts yes in any case.
 - **Episode NFOs now include the runtime.** Existing ones are not rewritten for this.
 
 ## 2.7.1 — 2026-12-24
 
-- **TV search now includes TMDB films.** TMDB files many one-off documentaries as films (*Guy Martin: Top Gun*, for example), and the TV tab could not reach them by title. They appear with a **Film** label. If the folder has a single episode, its NFO is written too, so Kodi lists it.
+- **TV search now includes TMDB films.** TMDB files many one-off documentaries as films and the TV tab could not reach them by title. They appear with a **Film** label. If the folder has a single episode, its NFO is written too, so Kodi lists it.
 - **An IMDb ID that TMDB doesn't know now leads to the title results** instead of a dead end. The old message, "isn't on TMDB", was misleading: TMDB can have the title without its IMDb ID.
 - A film used for a TV folder now also gets its cast, trailer and artwork links in `tvshow.nfo`.
 
@@ -150,7 +215,7 @@ Documentation.
 
 ## 2.3.1 — 2026-06-24
 
-- **Honest IMDb-ID help text.** Confirmed again on a second title (tt1260997): imdb.com serves an AWS WAF anti-bot challenge to the app, so the direct imdb.com text scrape can't work — it's only ever reachable for titles TMDB has no record of at all, and for those it's blocked. The IMDb ID field's hint now says this plainly and points to **Edit fields…** as the way to enter metadata by hand for a title no provider has. The IMDb ID match itself still works whenever TMDB knows the ID (including a documentary/special whose ID TMDB lists as a movie).
+- **Honest IMDb-ID help text.** Confirmed again: imdb.com serves an AWS WAF anti-bot challenge to the app, so the direct imdb.com text scrape can't work — it's only ever reachable for titles TMDB has no record of at all, and for those it's blocked. The IMDb ID field's hint now says this plainly and points to **Edit fields…** as the way to enter metadata by hand for a title no provider has. The IMDb ID match itself still works whenever TMDB knows the ID (including a documentary/special whose ID TMDB lists as a movie).
 
 ## 2.3.0 — 2026-06-24
 
@@ -247,7 +312,7 @@ IMDb has no free API and its episode pages can't be scraped reliably (and doing 
 - **FIX: header banner rendered wrong + caused a second scrollbar.** The banner SVG was stretching to the full window width (and overflowing vertically), which pushed the page past 100vh. Reworked the layout: `body` is now a fixed-height flex column with internal scrolling only, and the banner has a fixed intrinsic size.
 - New banner artwork: a realistic gold **film strip** (perspective, sprocket holes, sheen) in place of the flat blue cells, matching a classic film-reel look.
 - **TV Shows list now has column headers** (Title / Year / Seasons / Eps / Status / New / Art), aligned to the tree rows — parity with the Movies table.
-- Branding: installer Publisher now reads **Kodi Media Manager** (was "Simon") via `author` + `nsis.publisherName`.
+- Branding: installer Publisher now reads **Kodi Media Manager** via `author` + `nsis.publisherName`.
 
 ### Known limitation
 - **Money Heist (and similarly re-cut shows):** TMDB's main listing for *La Casa de Papel* (id 71446) only exposes **3 seasons** (the original Spanish broadcast); the familiar 5-season Netflix structure exists only as a separate TMDB "episode group", which kmm v1 doesn't query. Files labelled S04/S05 therefore can't match and stay **New**. This is correct behaviour (no wrong data written), not a scrape failure. Workarounds: rename those folders to TMDB's 3-season layout, or leave them unscraped. Episode-group support is a v2 candidate.
@@ -260,7 +325,7 @@ IMDb has no free API and its episode pages can't be scraped reliably (and doing 
 
 ## 1.0.0 — 2026-06-13
 
-First complete release. NSIS installer builds (build.bat) and installs cleanly. All five build slices done and live-validated on the real library (~274 movies, 307 shows / 18k+ episodes): movie + TV scan/scrape, review queue, re-match, loose-file foldering, multi-select and per-source re-scrape.
+First complete release. NSIS installer builds (build.bat) and installs cleanly. All five build slices done and live-validated on a real library: movie + TV scan/scrape, review queue, re-match, loose-file foldering, multi-select and per-source re-scrape.
 
 - **FIX: EPERM on force re-scrape / re-match over existing scene NFOs.** Writing an NFO or artwork file failed with `EPERM: operation not permitted` when the existing target (a scene-release `.nfo`, or tmm-era artwork) carried the Windows read-only or hidden attribute — a plain truncating open is refused. All NFO and artwork writes now go through a helper that, on EPERM/EACCES, clears the attributes and removes the blocking file before writing. Affected House of Lies, Person of Interest, Comic Book Men, Brooklyn Nine-Nine and any other show/movie with read-only release NFOs next to the media.
 
